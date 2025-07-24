@@ -6,41 +6,45 @@
 
 
 float GetDistance(Point first, Point second) {
-    return sqrtf(((first.x - second.x) * (first.x - second.x)) + ((first.y - second.y) * (first.y - second.y)));
+    float dx = first.x - second.x;
+    float dy = first.y - second.y;
+    return sqrtf(dx * dx + dy * dy);
+}
+
+float GetSquaredDistance(Point first, Point second) {
+    float dx = first.x - second.x;
+    float dy = first.y - second.y;
+    return dx * dx + dy * dy;
 }
 
 Point v_next_segment(Point pos, float angle) {
-    int y = pos.y / 64;
+    int y;
     //Vertical distance
     if (angle > PI) {
         //Above
-        int y_distance = pos.y - ((y)*64);
-        int x_casted = -y_distance/tanf(angle) + pos.x;
-
-        return (Point) {x_casted, (y)*64};
+        y = (pos.y / 64)*64;
     } else {
         //Below
-        int y_distance = ((y+1)*64) - pos.y;
-        int x_casted = y_distance/tanf(angle)+pos.x;
-        
-        return (Point) {x_casted, (y+1)*64};
+        y = ((pos.y / 64)+1)*64;
     }
+    const int y_distance = y - pos.y;
+    const int x_casted = y_distance/tanf(angle)+pos.x;
+        
+    return (Point) {x_casted, y};
 };
-Point h_next_segment(Point pos, float angle) {
-    int x = pos.x / 64;
 
+Point h_next_segment(Point pos, float angle) {
+    int x;
     //Hoanxtal distance
     if (angle > PI/2 && angle < PI*1.5) {
-        int x_distance = pos.x - ((x)*64);
-        int y_casted = -x_distance*tanf(angle)+pos.y;
-
-        return (Point) {((x)*64), y_casted};
+        x = (pos.x / 64)*64;
     } else {
-        int x_distance = ((x+1)*64) - pos.x;
-        int y_casted = x_distance*tanf(angle)+pos.y;
-
-        return (Point) {(x+1)*64, y_casted};
+        x = ((pos.x / 64)+1)*64;
     }
+    const int x_distance = x - pos.x;
+    const int y_casted = x_distance*tanf(angle)+pos.y;
+
+    return (Point) {x, y_casted};
 }
 
 void CastRays(Player player) {
@@ -49,7 +53,9 @@ void CastRays(Player player) {
     //Vertical distance
     Point casted = v_next_segment(player.pos, player.angle);
     Point casted_h = h_next_segment(player.pos, player.angle);
-    if (GetDistance(casted, player.pos) > GetDistance(casted_h, player.pos)) {
+
+    //Squared is faster and can comp just fine
+    if (GetSquaredDistance(casted, player.pos) > GetSquaredDistance(casted_h, player.pos)) {
         DrawLine(player.pos.x, player.pos.y, casted_h.x, casted_h.y, GREEN);
     } else {
         DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, GREEN);
