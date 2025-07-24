@@ -1,0 +1,3 @@
+/Users/philipbedrosian/code/raycastC/build/CMakeFiles/debug.dir
+/Users/philipbedrosian/code/raycastC/build/CMakeFiles/edit_cache.dir
+/Users/philipbedrosian/code/raycastC/build/CMakeFiles/rebuild_cache.dir

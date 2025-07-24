@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/Users/philipbedrosian/code/raycastC/build",
+  "command": "/usr/bin/cc  -I/opt/homebrew/Cellar/raylib/5.5/include -g -arch arm64 -o CMakeFiles/debug.dir/debug.c.o -c /Users/philipbedrosian/code/raycastC/debug.c",
+  "file": "/Users/philipbedrosian/code/raycastC/debug.c",
+  "output": "CMakeFiles/debug.dir/debug.c.o"
+}
+]
