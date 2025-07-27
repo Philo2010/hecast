@@ -2,6 +2,7 @@
 #include "types.h"
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 
 
@@ -47,20 +48,73 @@ Point h_next_segment(Point pos, float angle) {
     return (Point) {x, y_casted};
 }
 
+Point cast_ray(Player player) { //TODO Fis hortals
+    int should_be_dead = 0;
+    int is_not_above = (player.angle < PI);
+    printf("%d\n", !is_not_above);
+    Point pos = player.pos;
+    
+    int y;
+    //Vertical distance
+    static int ray_steps = 0;
+    while (true) {
+        y = ((pos.y / 64)+is_not_above)*64;
+
+        const int y_distance = y - pos.y;
+        float tan_a = tanf(player.angle);
+        if (fabs(tan_a) < 1e-4f) {
+            tan_a = 0;
+            printf("zeroed!\n");
+        }
+        const int x_casted = y_distance/tan_a+pos.x;
+
+        int index = ((y+!is_not_above)/64)*8 + x_casted/64;
+        
+        if (should_be_dead) {
+            break;
+        }
+        if (index < 0 || index >= 64 || level[index] > 0 ) {
+            should_be_dead = 1;
+        }
+        pos = (Point) {x_casted, y};
+    }
+    return pos;
+}
+void reset_level() {
+    int level_new[] = { //each box is 128 world units
+    1, 1,1,1, 1, 1, 1, 1,
+    4,0,0,0,0,0,0, 2,
+    4,0,0,0,0,0,0, 2,
+    4,0,0,0,0,0,0, 2,
+    4,0,0,0,0,0,0, 2,
+    4,0,0,0,0,0,0, 2,
+    4,0,0,0,0,0,0, 2,
+    4,3,3,3,3,3,3, 2,
+    };  
+
+    memcpy(level, level_new, sizeof(level));
+}
+
 void CastRays(Player player) {
     //TODO: Use the raw segment math to be able to fully cast a ray
 
     //Vertical distance
-    Point casted = v_next_segment(player.pos, player.angle);
+    Point casted = cast_ray(player);
     Point casted_h = h_next_segment(player.pos, player.angle);
 
+    DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, GREEN);
+
+    //printf("%d\n %d\n", casted.x, casted.y);
     //Squared is faster and can comp just fine
+    /*
     if (GetSquaredDistance(casted, player.pos) > GetSquaredDistance(casted_h, player.pos)) {
         DrawLine(player.pos.x, player.pos.y, casted_h.x, casted_h.y, GREEN);
     } else {
         DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, GREEN);
     }
+    */
 }
+
 
 void RenderWorld() {
     int index = 0;
@@ -113,7 +167,7 @@ int main(void)
     //--------------------------------------------------------------------------------------
     const int screenWidth = 512;
     const int screenHeight = 512;
-    Player player = { { 128, 128}, 0};
+    Player player = { { 129, 128}, 1};
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
 
@@ -126,7 +180,6 @@ int main(void)
         // Update
         //----------------------------------------------------------------------------------
         //----------------------------------------------------------------------------------
-
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
@@ -152,6 +205,10 @@ int main(void)
             if (IsKeyDown(KEY_D)) {
                 player.angle -= 0.1;
             } 
+            if (IsKeyDown(KEY_E)) {
+                reset_level();
+            }
+
             if (player.angle > 2*PI) {
                 player.angle = 0;
             } else if (player.angle < 0) {
@@ -161,9 +218,11 @@ int main(void)
             RenderWorld();
             RenderPlayer(player);
             CastRays(player);
+            printf("%f\n", player.angle);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
+
     }
 
     // De-Initialization
