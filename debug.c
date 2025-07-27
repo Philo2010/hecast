@@ -48,27 +48,22 @@ Point h_next_segment(Point pos, float angle) {
     return (Point) {x, y_casted};
 }
 
-Point cast_ray(Player player) { //TODO Fis hortals
+Point cast_ray(Player player) { 
     int should_be_dead = 0;
-    int is_not_above = (player.angle < PI);
+    int is_not_above = (player.angle < PI)*2-1;
     printf("%d\n", !is_not_above);
     Point pos = player.pos;
+    float tan_a = tanf(player.angle);
     
     int y;
     //Vertical distance
-    static int ray_steps = 0;
     while (true) {
         y = ((pos.y / 64)+is_not_above)*64;
 
         const int y_distance = y - pos.y;
-        float tan_a = tanf(player.angle);
-        if (fabs(tan_a) < 1e-4f) {
-            tan_a = 0;
-            printf("zeroed!\n");
-        }
         const int x_casted = y_distance/tan_a+pos.x;
 
-        int index = ((y+!is_not_above)/64)*8 + x_casted/64;
+        int index = ((y+is_not_above)/64)*8 + x_casted/64;
         
         if (should_be_dead) {
             break;
