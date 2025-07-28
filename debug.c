@@ -59,12 +59,15 @@ Point cast_ray(Player player) {
     int index;
 
     if (level[((y+is_not_above)/64)*8 + pos.x/64] > 0) {
-        printf("EHHH\n");
         y = ((pos.y / 64))*64;
         const int y_distance = y - pos.y;
         const int x_casted = y_distance/tan_a+pos.x;
 
-        return (Point) {x_casted, y};
+        int index = ((y+is_not_above)/64)*8 + x_casted/64;
+
+        if (index < 0 || index >= 64 || level[index] > 0 ) {
+            return (Point) {x_casted, y};
+        }
     }
 
     //Vertical distance
@@ -96,16 +99,17 @@ Point cast_ray_h(Player player) {
 
     int x = ((pos.x / 64))*64;
 
-    printf("%d\n", ((pos.y)/64)*8 + ((pos.x)/64)+is_not_right_index);
 
     if (level[((pos.y)/64)*8 + ((pos.x)/64)+is_not_right_index] > 0) {
-        printf("AHHH\n");
         x = ((pos.x / 64))*64;
 
         const int x_distance = x - pos.x;
         const int y_casted = x_distance*tan_a+pos.y;
 
-        return (Point) {x, y_casted};;
+        int index = (((y_casted/64))*8) + (x/64)+is_not_right_index;
+        if (index < 0 || index >= 64 || level[index] > 0 ) {
+            return (Point) {x, y_casted};
+        }
     }
 
     while (true) {
