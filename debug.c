@@ -51,11 +51,22 @@ Point h_next_segment(Point pos, float angle) {
 Point cast_ray(Player player) { 
     int should_be_dead = 0;
     int is_not_above = (player.angle < PI)*2-1;
-    int is_not_above_index = (player.angle < PI);
     Point pos = player.pos;
     float tan_a = tanf(player.angle);
     
-    int y;
+    
+    int y = ((pos.y / 64))*64;;
+    int index;
+
+    if (level[((y+is_not_above)/64)*8 + pos.x/64] > 0) {
+        printf("EHHH\n");
+        y = ((pos.y / 64))*64;
+        const int y_distance = y - pos.y;
+        const int x_casted = y_distance/tan_a+pos.x;
+
+        return (Point) {x_casted, y};
+    }
+
     //Vertical distance
     while (true) {
         y = ((pos.y / 64)+is_not_above)*64;
@@ -64,7 +75,6 @@ Point cast_ray(Player player) {
         const int x_casted = y_distance/tan_a+pos.x;
 
         int index = ((y+is_not_above)/64)*8 + x_casted/64;
-        printf("%d\n", index);
         
         if (should_be_dead) {
             break;
@@ -84,7 +94,20 @@ Point cast_ray_h(Player player) {
     Point pos = player.pos;
     float tan_a = tanf(player.angle);
 
-    int x;
+    int x = ((pos.x / 64))*64;
+
+    printf("%d\n", ((pos.y)/64)*8 + ((pos.x)/64)+is_not_right_index);
+
+    if (level[((pos.y)/64)*8 + ((pos.x)/64)+is_not_right_index] > 0) {
+        printf("AHHH\n");
+        x = ((pos.x / 64))*64;
+
+        const int x_distance = x - pos.x;
+        const int y_casted = x_distance*tan_a+pos.y;
+
+        return (Point) {x, y_casted};;
+    }
+
     while (true) {
         x = ((pos.x / 64)+is_not_right)*64;
 
@@ -132,9 +155,9 @@ void CastRays(Player player) {
     //Squared is faster and can comp just fine
 
     if (GetSquaredDistance(casted, player.pos) > GetSquaredDistance(casted_h, player.pos)) {
-        DrawLine(player.pos.x, player.pos.y, casted_h.x, casted_h.y, GREEN);
+        DrawLine(player.pos.x, player.pos.y, casted_h.x, casted_h.y, PURPLE);
     } else {
-        DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, GREEN);
+        DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, PURPLE);
     }
 }
 
