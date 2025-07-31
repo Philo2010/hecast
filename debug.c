@@ -59,7 +59,7 @@ Point cast_ray(Player player) {
     int index;
 
     if (level[((y+is_not_above)/64)*8 + pos.x/64] > 0) {
-        y = ((pos.y / 64))*64;
+       y = ((pos.y / 64))*64;
         const int y_distance = y - pos.y;
         const int x_casted = y_distance/tan_a+pos.x;
 
@@ -86,6 +86,49 @@ Point cast_ray(Player player) {
             should_be_dead = 1;
         }
         pos = (Point) {x_casted, y};
+    }
+    return pos;
+}
+void printpoint(Point pos) {
+    printf("%d, %d\n", pos.x, pos.y);
+}
+
+Point cast_ray_sexy(Player player) {
+    Point pos = player.pos;
+    int is_above = (player.angle > PI);
+    int y_step = is_above ? -64 : 64;
+    int should_be_dead = 0;
+    float tan_a_inv = 1/tan(player.angle);
+
+    int y_next = ((pos.y / 64))*64;
+
+    while (true) {
+        y_next += y_step;
+        
+        const int y_distance = y_next - pos.y;
+        const int x_next = y_distance*tan_a_inv+pos.x;
+
+
+        int index = ((y_next)/64)*8 + x_next/64;
+
+        pos = (Point) {x_next, y_next};
+
+        if (index < 0 || index >= 64 || level[index] > 0 ) {
+            break;
+        }
+
+    }
+
+    if (is_above) { //TODO: fix how weird value/lines get when near edges or walls
+
+        //TODO: also problem at 
+        /*
+        5.753173
+        318, 310
+        */
+        const int oldy = pos.y;
+        pos.y += 64;
+        pos.x += (pos.y - oldy)*tan_a_inv;
     }
     return pos;
 }
@@ -150,19 +193,21 @@ void CastRays(Player player) {
     //TODO: Use the raw segment math to be able to fully cast a ray
 
     //Vertical distance
-    Point casted = cast_ray(player);
+    Point casted = cast_ray_sexy(player);
     Point casted_h = cast_ray_h(player);
 
     //DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, GREEN);
 
     //printf("%d\n %d\n", casted.x, casted.y);
     //Squared is faster and can comp just fine
+    int testx = cos(player.angle)*100+player.pos.x;
+    int testy = sin(player.angle)*100+player.pos.y;
 
-    if (GetSquaredDistance(casted, player.pos) > GetSquaredDistance(casted_h, player.pos)) {
-        DrawLine(player.pos.x, player.pos.y, casted_h.x, casted_h.y, PURPLE);
-    } else {
-        DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, PURPLE);
-    }
+    DrawLine(player.pos.x, player.pos.y, testx, testy, RED);
+
+        
+    DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, PURPLE);
+
 }
 
 
@@ -219,7 +264,7 @@ int main(void)
     //--------------------------------------------------------------------------------------
     const int screenWidth = 512;
     const int screenHeight = 512;
-    Player player = { { 148, 340}, 5};
+    Player player = { { 298, 200}, 0.500003};
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
 
@@ -252,13 +297,14 @@ int main(void)
                 player.pos.x += MOVESTEP;
             }
             if (IsKeyDown(KEY_A)) {
-                player.angle += 0.1;
+                player.angle += 0.01;
             } 
             if (IsKeyDown(KEY_D)) {
-                player.angle -= 0.1;
+                player.angle -= 0.01;
             } 
             if (IsKeyDown(KEY_E)) {
-                reset_level();
+                printf("%f\n", player.angle);
+                printf("%d, %d\n", player.pos.x, player.pos.y);
             }
 
             if (player.angle > 2*PI) {
