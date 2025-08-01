@@ -19,35 +19,6 @@ float GetSquaredDistance(Point first, Point second) {
     return dx * dx + dy * dy;
 }
 
-Point v_next_segment(Point pos, float angle) {
-    int y;
-    //Vertical distance
-    if (angle > PI) {
-        //Above
-        y = (pos.y / 64)*64;
-    } else {
-        //Below
-        y = ((pos.y / 64)+1)*64;
-    }
-    const int y_distance = y - pos.y;
-    const int x_casted = y_distance/tanf(angle)+pos.x;
-        
-    return (Point) {x_casted, y};
-};
-
-Point h_next_segment(Point pos, float angle) {
-    int x;
-    //Hoanxtal distance
-    if (angle > PI/2 && angle < PI*1.5) {
-        x = (pos.x / 64)*64;
-    } else {
-        x = ((pos.x / 64)+1)*64;
-    }
-    const int x_distance = x - pos.x;
-    const int y_casted = x_distance*tanf(angle)+pos.y;
-
-    return (Point) {x, y_casted};
-}
 
 Point cast_ray(Player player) { 
     int should_be_dead = 0;
@@ -94,11 +65,11 @@ void printpoint(Point pos) {
     printf("%d, %d\n", pos.x, pos.y);
 }
 
-Point cast_ray_sexy(Player player) {
-    Point pos = player.pos;
-    int is_above = (player.angle > PI);
+Point cast_ray_v(Point player_pos, float angle, float tan_a) {
+    Point pos = player_pos;
+    int is_above = (angle > PI);
     int y_step = is_above ? -64 : 64;
-    float tan_a_inv = 1/tan(player.angle);
+    float tan_a_inv = 1/tan_a;
 
     int y_next = ((pos.y / 64))*64;
 
@@ -125,11 +96,11 @@ Point cast_ray_sexy(Player player) {
     return pos;
 }
 
-Point cast_ray_h_sexy(Player player) {
-    Point pos = player.pos;
-    int is_right = (player.angle > PI/2 && player.angle < PI*1.5);
+
+Point cast_ray_h(Point player_pos, float angle, float tan_a) {
+    Point pos = player_pos;
+    int is_right = (angle > PI/2 && angle < PI*1.5);
     int x_step = is_right ? -64 : 64;
-    float tan_a = tan(player.angle);
 
     int x_next = (pos.x/64)*64;
 
@@ -154,47 +125,6 @@ Point cast_ray_h_sexy(Player player) {
     return pos;
 }
 
-Point cast_ray_h(Player player) {
-    int should_be_dead = 0;
-    int is_not_right = (!(player.angle > PI/2 && player.angle < PI*1.5))*2-1;
-    int is_not_right_index = (!(player.angle > PI/2 && player.angle < PI*1.5))-1.5;
-    Point pos = player.pos;
-    float tan_a = tanf(player.angle);
-
-    int x = ((pos.x / 64))*64;
-
-
-    if (level[((pos.y)/64)*8 + ((pos.x)/64)+is_not_right_index] > 0) {
-        x = ((pos.x / 64))*64;
-
-        const int x_distance = x - pos.x;
-        const int y_casted = x_distance*tan_a+pos.y;
-
-        int index = (((y_casted/64))*8) + (x/64)+is_not_right_index;
-        if (index < 0 || index >= 64 || level[index] > 0 ) {
-            return (Point) {x, y_casted};
-        }
-    }
-
-    while (true) {
-        x = ((pos.x / 64)+is_not_right)*64;
-
-        const int x_distance = x - pos.x;
-        const int y_casted = x_distance*tan_a+pos.y;
-
-        int index = (((y_casted/64))*8) + (x/64)+is_not_right_index;
-        
-        if (should_be_dead) {
-            break;
-        }
-        if (index < 0 || index >= 64 || level[index] > 0 ) {
-            should_be_dead = 1;
-        }
-
-        pos = (Point) {x, y_casted};
-    }
-    return pos;
-}
 void reset_level() {
     int level_new[] = { //each box is 128 world units
     1, 1,1,1, 1, 1, 1, 1,
@@ -213,18 +143,14 @@ void reset_level() {
 void CastRays(Player player) {
     //TODO: Use the raw segment math to be able to fully cast a ray
 
-    //Vertical distance
-    Point casted = cast_ray_sexy(player);
-    Point casted_h = cast_ray_h_sexy(player);
+    float tan_a = tan(player.angle);
+    Point v = cast_ray_v(player.pos, player.angle, tan_a);
+    Point h = cast_ray_h(player.pos, player.angle, tan_a);
 
-    //DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, GREEN);
-
-    //printf("%d\n %d\n", casted.x, casted.y);
-    //Squared is faster and can comp just fine
-    if (GetSquaredDistance(player.pos, casted) > GetSquaredDistance(player.pos, casted_h)) {
-        DrawLine(player.pos.x, player.pos.y, casted_h.x, casted_h.y, PURPLE);
+    if (GetSquaredDistance(player.pos, v) > GetSquaredDistance(player.pos, h)) {
+        DrawLine(player.pos.x, player.pos.y, h.x, h.y, RED);
     } else {
-        DrawLine(player.pos.x, player.pos.y, casted.x, casted.y, PURPLE);
+        DrawLine(player.pos.x, player.pos.y, v.x, v.y, RED);
     }
 }
 
@@ -282,7 +208,7 @@ int main(void)
     //--------------------------------------------------------------------------------------
     const int screenWidth = 512;
     const int screenHeight = 512;
-    Player player = { {318, 310}, 5.753173};
+    Player player = { {168, 360}, 4.653174};
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
 
