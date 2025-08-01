@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 
@@ -141,16 +142,17 @@ void reset_level() {
 }
 
 void CastRays(Player player) {
-    //TODO: Use the raw segment math to be able to fully cast a ray
+    //TODO: Fix rays having problems at 2pi along with rays going through walls at persice angles
+    for (float angle =  player.angle - (FOV/2); angle < player.angle + (FOV/2); angle += (FOV/MAXLINES)) {
+        float tan_a = tan(angle);
+        Point v = cast_ray_v(player.pos, angle, tan_a);
+        Point h = cast_ray_h(player.pos, angle, tan_a);
 
-    float tan_a = tan(player.angle);
-    Point v = cast_ray_v(player.pos, player.angle, tan_a);
-    Point h = cast_ray_h(player.pos, player.angle, tan_a);
-
-    if (GetSquaredDistance(player.pos, v) > GetSquaredDistance(player.pos, h)) {
-        DrawLine(player.pos.x, player.pos.y, h.x, h.y, RED);
-    } else {
-        DrawLine(player.pos.x, player.pos.y, v.x, v.y, RED);
+        if (GetSquaredDistance(player.pos, v) > GetSquaredDistance(player.pos, h)) {
+            DrawLine(player.pos.x, player.pos.y, h.x, h.y, RED);
+        } else {
+            DrawLine(player.pos.x, player.pos.y, v.x, v.y, RED);
+        }
     }
 }
 
@@ -208,7 +210,7 @@ int main(void)
     //--------------------------------------------------------------------------------------
     const int screenWidth = 512;
     const int screenHeight = 512;
-    Player player = { {168, 360}, 4.653174};
+    Player player = { {168, 360}, 2*PI};
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
 
