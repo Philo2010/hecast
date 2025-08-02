@@ -21,47 +21,7 @@ float GetSquaredDistance(Point first, Point second) {
 }
 
 
-Point cast_ray(Player player) { 
-    int should_be_dead = 0;
-    int is_not_above = (player.angle < PI)*2-1;
-    Point pos = player.pos;
-    float tan_a = tanf(player.angle);
-    
-    
-    int y = ((pos.y / 64))*64;;
-    int index;
 
-    if (level[((y+is_not_above)/64)*8 + pos.x/64] > 0) {
-       y = ((pos.y / 64))*64;
-        const int y_distance = y - pos.y;
-        const int x_casted = y_distance/tan_a+pos.x;
-
-        int index = ((y+is_not_above)/64)*8 + x_casted/64;
-
-        if (index < 0 || index >= 64 || level[index] > 0 ) {
-            return (Point) {x_casted, y};
-        }
-    }
-
-    //Vertical distance
-    while (true) {
-        y = ((pos.y / 64)+is_not_above)*64;
-
-        const int y_distance = y - pos.y;
-        const int x_casted = y_distance/tan_a+pos.x;
-
-        int index = ((y+is_not_above)/64)*8 + x_casted/64;
-        
-        if (should_be_dead) {
-            break;
-        }
-        if (index < 0 || index >= 64 || level[index] > 0 ) {
-            should_be_dead = 1;
-        }
-        pos = (Point) {x_casted, y};
-    }
-    return pos;
-}
 void printpoint(Point pos) {
     printf("%d, %d\n", pos.x, pos.y);
 }
@@ -141,12 +101,20 @@ void reset_level() {
     memcpy(level, level_new, sizeof(level));
 }
 
+float normalize_angle(float angle) {
+    while (angle < 0) angle += 2 * PI;
+    while (angle >= 2 * PI) angle -= 2 * PI;
+    return angle;
+}
+
 void CastRays(Player player) {
     //TODO: Fix rays having problems at 2pi along with rays going through walls at persice angles
     for (float angle =  player.angle - (FOV/2); angle < player.angle + (FOV/2); angle += (FOV/MAXLINES)) {
-        float tan_a = tan(angle);
-        Point v = cast_ray_v(player.pos, angle, tan_a);
-        Point h = cast_ray_h(player.pos, angle, tan_a);
+        float used_angle = normalize_angle(angle);
+        float tan_a = tanf(used_angle);
+
+        Point v = cast_ray_v(player.pos, used_angle, tan_a);
+        Point h = cast_ray_h(player.pos, used_angle, tan_a);
 
         if (GetSquaredDistance(player.pos, v) > GetSquaredDistance(player.pos, h)) {
             DrawLine(player.pos.x, player.pos.y, h.x, h.y, RED);
