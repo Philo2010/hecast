@@ -3,17 +3,11 @@
 #define MAXLINES 256
 #define FOV 1.5708
 #define MOVESTEP 10
+#define LINESIZE 200
+#define true 1
+#define false 0
 
-int level[] = { //each box is 128 world units
-    1, 1,1,1, 1, 1, 1, 1,
-    4,0,0,0,0,0,0, 2,
-    4,0,1,1,1,1,0, 2,
-    4,0,1,0,0,1,0, 2,
-    4,0,1,0,0,1,0, 2,
-    4,0,0,0,0,0,0, 2,
-    4,0,0,0,0,0,0, 2,
-    4,3,1,3,3,3,3, 2,
-};
+extern int level[];
 
 typedef struct {
     int x;
@@ -24,5 +18,6 @@ typedef struct {
     Point pos;
     float angle; //rad
 } Player;
+
 
 #endif

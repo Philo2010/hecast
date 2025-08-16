@@ -1,6 +1,10 @@
 file(REMOVE_RECURSE
   "CMakeFiles/debug.dir/debug.c.o"
   "CMakeFiles/debug.dir/debug.c.o.d"
+  "CMakeFiles/debug.dir/level.c.o"
+  "CMakeFiles/debug.dir/level.c.o.d"
+  "CMakeFiles/debug.dir/raycast.c.o"
+  "CMakeFiles/debug.dir/raycast.c.o.d"
   "debug"
   "debug.pdb"
 )

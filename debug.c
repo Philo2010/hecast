@@ -5,125 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-
-
-float GetDistance(Point first, Point second) {
-    float dx = first.x - second.x;
-    float dy = first.y - second.y;
-    return sqrtf(dx * dx + dy * dy);
-}
-
-float GetSquaredDistance(Point first, Point second) {
-    float dx = first.x - second.x;
-    float dy = first.y - second.y;
-    return dx * dx + dy * dy;
-}
-
-
-
-void printpoint(Point pos) {
-    printf("%d, %d\n", pos.x, pos.y);
-}
-
-Point cast_ray_v(Point player_pos, float angle, float tan_a) {
-    Point pos = player_pos;
-    int is_above = (angle > PI);
-    int y_step = is_above ? -64 : 64;
-    float tan_a_inv = 1/tan_a;
-
-    int y_next = ((pos.y / 64))*64;
-
-    if (is_above) {
-        y_next += 64;
-    }
-
-
-    while (true) {
-        y_next += y_step;
-        
-        const int y_distance = y_next - pos.y;
-        const int x_next = y_distance*tan_a_inv+pos.x;
-
-
-        int index = (((y_next)/64)-is_above)*8 + ((x_next/64));
-
-        pos = (Point) {x_next, y_next};
-
-        if (index < 0 || index >= 64 || level[index] > 0 ) {
-            break;
-        }
-    }
-    return pos;
-}
-
-
-Point cast_ray_h(Point player_pos, float angle, float tan_a) {
-    Point pos = player_pos;
-    int is_right = (angle > PI/2 && angle < PI*1.5);
-    int x_step = is_right ? -64 : 64;
-
-    int x_next = (pos.x/64)*64;
-
-    if (is_right) {
-        x_next += 64;
-    }
-
-    while (true) {
-        x_next += x_step;
-
-        const int x_distance = x_next - pos.x;
-        const int y_next = x_distance*tan_a+pos.y;
-
-        int index = (((y_next)/64))*8 + ((x_next/64))-is_right;
-
-        pos = (Point) {x_next, y_next};
-
-        if (index < 0 || index >= 64 || level[index] > 0 ) {
-            break;
-        }
-    }
-    return pos;
-}
-
-void reset_level() {
-    int level_new[] = { //each box is 128 world units
-    1, 1,1,1, 1, 1, 1, 1,
-    4,0,0,0,0,0,0, 2,
-    4,0,0,0,0,0,0, 2,
-    4,0,0,0,0,0,0, 2,
-    4,0,0,0,0,0,0, 2,
-    4,0,0,0,0,0,0, 2,
-    4,0,0,0,0,0,0, 2,
-    4,3,3,3,3,3,3, 2,
-    };  
-
-    memcpy(level, level_new, sizeof(level));
-}
-
-float normalize_angle(float angle) {
-    while (angle < 0) angle += 2 * PI;
-    while (angle >= 2 * PI) angle -= 2 * PI;
-    return angle;
-}
-
-void CastRays(Player player) {
-    //TODO: Fix rays having problems at 2pi along with rays going through walls at persice angles
-    for (float angle =  player.angle - (FOV/2); angle < player.angle + (FOV/2); angle += (FOV/MAXLINES)) {
-        float used_angle = normalize_angle(angle);
-        float tan_a = tanf(used_angle);
-
-        Point v = cast_ray_v(player.pos, used_angle, tan_a);
-        Point h = cast_ray_h(player.pos, used_angle, tan_a);
-
-        if (GetSquaredDistance(player.pos, v) > GetSquaredDistance(player.pos, h)) {
-            DrawLine(player.pos.x, player.pos.y, h.x, h.y, RED);
-        } else {
-            DrawLine(player.pos.x, player.pos.y, v.x, v.y, RED);
-        }
-    }
-}
-
+#include "raycast.h"
 
 void RenderWorld() {
     int index = 0;
@@ -210,11 +92,19 @@ int main(void)
             if (IsKeyDown(KEY_RIGHT)) {
                 player.pos.x += MOVESTEP;
             }
+            if (IsKeyDown(KEY_W)) {
+                player.pos.x += MOVESTEP * cosf(player.angle);
+                player.pos.y += MOVESTEP * sinf(player.angle);
+            }
+            if (IsKeyDown(KEY_S)) {
+                player.pos.x -= MOVESTEP * cosf(player.angle);
+                player.pos.y -= MOVESTEP * sinf(player.angle);
+            }
             if (IsKeyDown(KEY_A)) {
-                player.angle += 0.1;
+                player.angle -= 0.1;
             } 
             if (IsKeyDown(KEY_D)) {
-                player.angle -= 0.1;
+                player.angle += 0.1;
             } 
             if (IsKeyDown(KEY_E)) {
                 printf("%f\n", player.angle);
@@ -226,10 +116,33 @@ int main(void)
             } else if (player.angle < 0) {
                 player.angle = 2*PI;
             }
-
+            /*
             RenderWorld();
             RenderPlayer(player);
-            CastRays(player);
+            Point points[MAXLINES];
+            CastRayPoint(player, points);
+
+            for (int i = 0; i < MAXLINES; i++) {
+                DrawLine(player.pos.x, player.pos.y, points[i].x, points[i].y, RED);
+            }*/
+
+            float distance[MAXLINES];
+            //RenderWorld();
+            //RenderPlayer(player);
+
+            CastRayDistance(player, distance);
+
+            int index = 0;
+            int line_offset =0;
+            for (int i = 0; i < screenWidth; i += screenWidth/MAXLINES) {
+                    float line_height = 20.0f * MAXLINES / distance[index];
+                    int y_start = screenHeight / 2 - line_height / 2;
+                    int y_end   = screenHeight / 2 + line_height / 2;
+                printf("%f\n", distance[index]);
+                DrawLine(i, y_start, i, line_height+y_end, RED);
+                index++;
+            }
+
             //printf("%f\n", player.angle);
 
         EndDrawing();

@@ -6,7 +6,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(RAYLIB REQUIRED raylib)
 
-add_executable(debug debug.c)
+add_executable(debug debug.c raycast.c level.c)
 
 # Use what pkg-config returns directly
 target_compile_options(debug PRIVATE ${RAYLIB_CFLAGS_OTHER})

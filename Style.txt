@@ -1,0 +1,4 @@
+Note on style
+
+snake_case = var or interal fuction call (should not be called out of file)
+CamelCase = Public funtion

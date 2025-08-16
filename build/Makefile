@@ -153,6 +153,54 @@ debug.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/debug.dir/build.make CMakeFiles/debug.dir/debug.c.s
 .PHONY : debug.c.s
 
+level.o: level.c.o
+.PHONY : level.o
+
+# target to build an object file
+level.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/debug.dir/build.make CMakeFiles/debug.dir/level.c.o
+.PHONY : level.c.o
+
+level.i: level.c.i
+.PHONY : level.i
+
+# target to preprocess a source file
+level.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/debug.dir/build.make CMakeFiles/debug.dir/level.c.i
+.PHONY : level.c.i
+
+level.s: level.c.s
+.PHONY : level.s
+
+# target to generate assembly for a file
+level.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/debug.dir/build.make CMakeFiles/debug.dir/level.c.s
+.PHONY : level.c.s
+
+raycast.o: raycast.c.o
+.PHONY : raycast.o
+
+# target to build an object file
+raycast.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/debug.dir/build.make CMakeFiles/debug.dir/raycast.c.o
+.PHONY : raycast.c.o
+
+raycast.i: raycast.c.i
+.PHONY : raycast.i
+
+# target to preprocess a source file
+raycast.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/debug.dir/build.make CMakeFiles/debug.dir/raycast.c.i
+.PHONY : raycast.c.i
+
+raycast.s: raycast.c.s
+.PHONY : raycast.s
+
+# target to generate assembly for a file
+raycast.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/debug.dir/build.make CMakeFiles/debug.dir/raycast.c.s
+.PHONY : raycast.c.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -165,6 +213,12 @@ help:
 	@echo "... debug.o"
 	@echo "... debug.i"
 	@echo "... debug.s"
+	@echo "... level.o"
+	@echo "... level.i"
+	@echo "... level.s"
+	@echo "... raycast.o"
+	@echo "... raycast.i"
+	@echo "... raycast.s"
 .PHONY : help
 
 
