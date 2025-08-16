@@ -135,10 +135,9 @@ int main(void)
             int index = 0;
             int line_offset =0;
             for (int i = 0; i < screenWidth; i += screenWidth/MAXLINES) {
-                    float line_height = 20.0f * MAXLINES / distance[index];
+                    float line_height = 30.0f * MAXLINES / distance[index];
                     int y_start = screenHeight / 2 - line_height / 2;
                     int y_end   = screenHeight / 2 + line_height / 2;
-                printf("%f\n", distance[index]);
                 DrawLine(i, y_start, i, line_height+y_end, RED);
                 index++;
             }

@@ -123,9 +123,9 @@ void CastRayDistance(Player player, float distance[MAXLINES]) {
         float distance_v = get_squared_distance(player.pos, v);
 
         if (distance_v > distance_h) {
-            distance[index] = sqrtf(distance_h);
+            distance[index] = sqrtf(distance_h)* cos(player.angle - norm_angle);
         } else {
-            distance[index] = sqrtf(distance_v);
+            distance[index] = sqrtf(distance_v) * cos(player.angle - norm_angle);
         }
         index++;
     }
