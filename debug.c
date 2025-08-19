@@ -6,6 +6,42 @@
 #include <stdlib.h>
 #include <string.h>
 #include "raycast.h"
+#define SCREENWIDTH 64
+#define SCREENHEIGHT 64
+
+void cleansrn() {
+    fputs("\033[2J\033[H", stdout);
+    fflush(stdout);
+}
+
+void drawscreen(float distance[MAXLINES]) {
+    int index = 0;
+    int line_offset =0;
+    int pos[MAXLINES*2];
+    for (int i = 0; i < SCREENWIDTH; i += SCREENWIDTH/MAXLINES) {
+        float line_height = 30.0f * SCREENWIDTH / distance[index];
+        int y_start = SCREENHEIGHT / 2 - line_height / 2;
+        int y_end   = SCREENHEIGHT / 2 + line_height / 2;
+        pos[i] = y_start;
+        pos[i+1] = y_end;
+        index++;
+    }
+
+    for (int i = 0; i < SCREENHEIGHT * SCREENWIDTH; i++) {
+        int y = i / SCREENWIDTH;
+        int x = i % SCREENWIDTH;
+        if (x == 0) {
+            fputs("\n", stdout);
+        }
+
+        if (pos[x] < y && pos[x+1] > y) {
+            fputs("@", stdout);
+        } else {
+            fputs(" ", stdout);
+        }
+    }
+
+}
 
 void RenderWorld() {
     int index = 0;
@@ -127,20 +163,24 @@ int main(void)
             }*/
 
             float distance[MAXLINES];
-            //RenderWorld();
-            //RenderPlayer(player);
+            RenderWorld();
+            RenderPlayer(player);
 
             CastRayDistance(player, distance);
 
             int index = 0;
             int line_offset =0;
             for (int i = 0; i < screenWidth; i += screenWidth/MAXLINES) {
-                    float line_height = 30.0f * MAXLINES / distance[index];
+                    float line_height = 20.f * screenHeight / distance[index];
                     int y_start = screenHeight / 2 - line_height / 2;
                     int y_end   = screenHeight / 2 + line_height / 2;
                 DrawLine(i, y_start, i, line_height+y_end, RED);
                 index++;
             }
+            //cleansrn();
+            //drawscreen(distance);
+
+            
 
             //printf("%f\n", player.angle);
 
