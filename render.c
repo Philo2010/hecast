@@ -1,43 +1,34 @@
-#include <stdatomic.h>
-#include <stdio.h>
-#include <stdio.h>
-#include <unistd.h>
-#define SCREENWIDTH 256
-#define SCREENHEIGHT 312
-#include "types.h"
+#include "render.h"
 
 void cleansrn() {
-    fputs("\033[2J\033[H", stdout);
+    fputs("\033[H", stdout);
     fflush(stdout);
 }
 
 void drawscreen(float distance[MAXLINES]) {
-    int index = 0;
-    int line_offset =0;
-    int pos[MAXLINES*2];
-    for (int i = 0; i < SCREENWIDTH; i += SCREENWIDTH/MAXLINES) {
-        pos[i] = 20;
-        pos[i+1] = 20;
-        index++;
+    
+    int y_starts[MAXLINES];
+    int y_ends[MAXLINES];
+
+    //Loop over to get all distances
+    for (int i = 0; i < MAXLINES; i++) {
+        float line_height = 60.f * SCREENHEIGHT / distance[i];
+        y_starts[i] = (int) SCREENHEIGHT / 2 - line_height / 2;
+        y_ends[i]   = (int) SCREENHEIGHT / 2 + line_height / 2;
     }
 
-    for (int i = 0; i < SCREENHEIGHT * SCREENWIDTH; i++) {
-        int y = i / SCREENWIDTH;
-        int x = i % SCREENWIDTH;
-        if (x == 1) {
-            fputs("\n", stdout);
+    for (int y = 0; y < SCREENHEIGHT; y++) {
+        char line[MAXLINES+1];
+        for (int x = 0; x < MAXLINES; x++) {
+            if (y >= y_starts[x] && y <= y_ends[x]) {
+                line[x] = '@';
+            } else {
+                line[x] = '_';
+            }
         }
-
-        if (pos[x] < y && pos[x+1] > y) {
-            fputs("@", stdout);
-        } else {
-            fputs(" ", stdout);
-        }
+        line[MAXLINES] = '\0';
+        puts(line);
     }
 
-}
-
-int main() {
-    cleansrn();
-    cleansrn();
+    fflush(stdout);
 }

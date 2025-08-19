@@ -16,5 +16,17 @@
   "command": "/usr/bin/cc  -I/opt/homebrew/Cellar/raylib/5.5/include -g -arch arm64 -o CMakeFiles/debug.dir/level.c.o -c /Users/philipbedrosian/code/raycastC/level.c",
   "file": "/Users/philipbedrosian/code/raycastC/level.c",
   "output": "CMakeFiles/debug.dir/level.c.o"
+},
+{
+  "directory": "/Users/philipbedrosian/code/raycastC/build",
+  "command": "/usr/bin/cc  -I/opt/homebrew/Cellar/raylib/5.5/include -g -arch arm64 -o CMakeFiles/debug.dir/input.c.o -c /Users/philipbedrosian/code/raycastC/input.c",
+  "file": "/Users/philipbedrosian/code/raycastC/input.c",
+  "output": "CMakeFiles/debug.dir/input.c.o"
+},
+{
+  "directory": "/Users/philipbedrosian/code/raycastC/build",
+  "command": "/usr/bin/cc  -I/opt/homebrew/Cellar/raylib/5.5/include -g -arch arm64 -o CMakeFiles/debug.dir/render.c.o -c /Users/philipbedrosian/code/raycastC/render.c",
+  "file": "/Users/philipbedrosian/code/raycastC/render.c",
+  "output": "CMakeFiles/debug.dir/render.c.o"
 }
 ]

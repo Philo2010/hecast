@@ -7,41 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "raycast.h"
-#define SCREENHEIGHT 50
-
-void cleansrn() {
-    fputs("\033[H", stdout);
-    fflush(stdout);
-}
-
-void drawscreen(float distance[MAXLINES]) {
-    
-    int y_starts[MAXLINES];
-    int y_ends[MAXLINES];
-
-    //Loop over to get all distances
-    for (int i = 0; i < MAXLINES; i++) {
-        float line_height = 60.f * SCREENHEIGHT / distance[i];
-        y_starts[i] = (int) SCREENHEIGHT / 2 - line_height / 2;
-        y_ends[i]   = (int) SCREENHEIGHT / 2 + line_height / 2;
-    }
-
-    for (int y = 0; y < SCREENHEIGHT; y++) {
-        char line[MAXLINES+1];
-        for (int x = 0; x < MAXLINES; x++) {
-            if (y >= y_starts[x] && y <= y_ends[x]) {
-                line[x] = '@';
-            } else {
-                line[x] = '_';
-            }
-        }
-        line[MAXLINES] = '\0';
-        puts(line);
-    }
-
-    fflush(stdout);
-}
-
+#include "render.h"
+#include "input.h"
+#include <fcntl.h>
 
 void RenderWorld() {
     int index = 0;
@@ -92,6 +60,7 @@ void RenderPlayer(Player player) {
 //------------------------------------------------------------------------------------
 int main(void)
 {
+    enable_raw_mode();
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 512;
@@ -99,13 +68,10 @@ int main(void)
     Player player = { {168, 360}, 2*PI};
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
+    //fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL) | O_NONBLOCK);
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
-
-    //float distance_pre[MAXLINES];
-    //CastRayDistance(player, distance_pre);
-    //drawscreen(distance_pre);
 
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
@@ -118,8 +84,7 @@ int main(void)
         BeginDrawing();
 
             ClearBackground(RAYWHITE);
-            //player.angle += 0.1;
-
+            /*
             if (IsKeyDown(KEY_UP)) {
                 player.pos.y -= MOVESTEP;
             }
@@ -149,6 +114,25 @@ int main(void)
             if (IsKeyDown(KEY_E)) {
                 printf("%f\n", player.angle);
                 printf("%d, %d\n", player.pos.x, player.pos.y);
+            }*/
+            char c;
+            if (read(STDIN_FILENO, &c, 1) > -1) {
+                switch (c) {
+                case 'w':
+                    player.pos.x += MOVESTEP * cosf(player.angle);
+                    player.pos.y += MOVESTEP * sinf(player.angle);
+                    break;
+                case 's':
+                    player.pos.x -= MOVESTEP * cosf(player.angle);
+                    player.pos.y -= MOVESTEP * sinf(player.angle);
+                    break;
+                case 'a':
+                    player.angle -= 0.1;
+                    break;
+                case 'd':
+                    player.angle += 0.1;
+                    break;
+                }
             }
 
             if (player.angle > 2*PI) {
@@ -195,6 +179,7 @@ int main(void)
     // De-Initialization
     //--------------------------------------------------------------------------------------
     CloseWindow();        // Close window and OpenGL context
+    disable_raw_mode();
     //--------------------------------------------------------------------------------------
 
     return 0;
