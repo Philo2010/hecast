@@ -8,9 +8,9 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/Users/philipbedrosian/code/raycastC/debug.c" "CMakeFiles/debug.dir/debug.c.o" "gcc" "CMakeFiles/debug.dir/debug.c.o.d"
   "/Users/philipbedrosian/code/raycastC/input.c" "CMakeFiles/debug.dir/input.c.o" "gcc" "CMakeFiles/debug.dir/input.c.o.d"
   "/Users/philipbedrosian/code/raycastC/level.c" "CMakeFiles/debug.dir/level.c.o" "gcc" "CMakeFiles/debug.dir/level.c.o.d"
+  "/Users/philipbedrosian/code/raycastC/main.c" "CMakeFiles/debug.dir/main.c.o" "gcc" "CMakeFiles/debug.dir/main.c.o.d"
   "/Users/philipbedrosian/code/raycastC/raycast.c" "CMakeFiles/debug.dir/raycast.c.o" "gcc" "CMakeFiles/debug.dir/raycast.c.o.d"
   "/Users/philipbedrosian/code/raycastC/render.c" "CMakeFiles/debug.dir/render.c.o" "gcc" "CMakeFiles/debug.dir/render.c.o.d"
   )

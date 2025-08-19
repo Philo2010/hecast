@@ -1,36 +1,56 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 //Hecast named after heman
 //256 lines for now
+#include "input.h"
+#include "raycast.h"
+#include "render.h"
 #include "types.h"
 
 
-
-
-
-// * Real work hourse, will call a bunch of stuff to get shit done
-int find_distance(Player player, int line) {
-    if (line > MAXLINES) {
-        printf("ERR: line index was out of postion!\n");
-        exit(1);
-    }
-
-    float line_offset = line * (FOV/MAXLINES);
-    float vec_direction = player.angle - (FOV/2) + line_offset;
-
-    
-}
-
-void CastRays(Player player) {
-    Point castedpoint = player.pos;
-    float angle = player.angle - (FOV/2);
-
-    for (float angle =  player.angle - (FOV/2); angle < player.angle + (FOV/2); angle += (FOV/2)) {
-        
-    }
-}
-
 int main() {
+    //Init
+    Player player = { {168, 360}, 2*M_PI};
+    enable_raw_mode();
 
-    printf("Hello World\n");
+    while (1) {
+
+        //Check input
+        char c;
+        if (read(STDIN_FILENO, &c, 1) > -1) {
+            switch (c) {
+            case 'w':
+                player.pos.x += MOVESTEP * cosf(player.angle);
+                player.pos.y += MOVESTEP * sinf(player.angle);
+                break;
+            case 's':
+                player.pos.x -= MOVESTEP * cosf(player.angle);
+                player.pos.y -= MOVESTEP * sinf(player.angle);
+                break;
+            case 'a':
+                player.angle -= 0.1;
+                break;
+            case 'd':
+                player.angle += 0.1;
+                break;
+            }
+        }
+
+        //Normalize angle
+        if (player.angle > 2*M_PI) {
+            player.angle = 0;
+        } else if (player.angle < 0) {
+            player.angle = 2*M_PI;
+        }
+
+        float distance[MAXLINES];
+
+        CastRayDistance(player, distance);
+
+        cleansrn();
+        drawscreen(distance);
+    }
+
+    disable_raw_mode();
 }

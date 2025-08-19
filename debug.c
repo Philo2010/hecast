@@ -68,7 +68,6 @@ int main(void)
     Player player = { {168, 360}, 2*PI};
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
-    //fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL) | O_NONBLOCK);
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
