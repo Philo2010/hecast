@@ -1,47 +1,47 @@
 #include "raylib.h"
 #include "types.h"
+#include <stdio.h>
 #include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "raycast.h"
-#define SCREENWIDTH 64
-#define SCREENHEIGHT 64
+#define SCREENHEIGHT 50
 
 void cleansrn() {
-    fputs("\033[2J\033[H", stdout);
+    fputs("\033[H", stdout);
     fflush(stdout);
 }
 
 void drawscreen(float distance[MAXLINES]) {
-    int index = 0;
-    int line_offset =0;
-    int pos[MAXLINES*2];
-    for (int i = 0; i < SCREENWIDTH; i += SCREENWIDTH/MAXLINES) {
-        float line_height = 30.0f * SCREENWIDTH / distance[index];
-        int y_start = SCREENHEIGHT / 2 - line_height / 2;
-        int y_end   = SCREENHEIGHT / 2 + line_height / 2;
-        pos[i] = y_start;
-        pos[i+1] = y_end;
-        index++;
+    
+    int y_starts[MAXLINES];
+    int y_ends[MAXLINES];
+
+    //Loop over to get all distances
+    for (int i = 0; i < MAXLINES; i++) {
+        float line_height = 60.f * SCREENHEIGHT / distance[i];
+        y_starts[i] = (int) SCREENHEIGHT / 2 - line_height / 2;
+        y_ends[i]   = (int) SCREENHEIGHT / 2 + line_height / 2;
     }
 
-    for (int i = 0; i < SCREENHEIGHT * SCREENWIDTH; i++) {
-        int y = i / SCREENWIDTH;
-        int x = i % SCREENWIDTH;
-        if (x == 0) {
-            fputs("\n", stdout);
+    for (int y = 0; y < SCREENHEIGHT; y++) {
+        char line[MAXLINES+1];
+        for (int x = 0; x < MAXLINES; x++) {
+            if (y >= y_starts[x] && y <= y_ends[x]) {
+                line[x] = '@';
+            } else {
+                line[x] = '_';
+            }
         }
-
-        if (pos[x] < y && pos[x+1] > y) {
-            fputs("@", stdout);
-        } else {
-            fputs(" ", stdout);
-        }
+        line[MAXLINES] = '\0';
+        puts(line);
     }
 
+    fflush(stdout);
 }
+
 
 void RenderWorld() {
     int index = 0;
@@ -102,6 +102,10 @@ int main(void)
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
+
+    //float distance_pre[MAXLINES];
+    //CastRayDistance(player, distance_pre);
+    //drawscreen(distance_pre);
 
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
@@ -169,7 +173,6 @@ int main(void)
             CastRayDistance(player, distance);
 
             int index = 0;
-            int line_offset =0;
             for (int i = 0; i < screenWidth; i += screenWidth/MAXLINES) {
                     float line_height = 20.f * screenHeight / distance[index];
                     int y_start = screenHeight / 2 - line_height / 2;
@@ -177,9 +180,9 @@ int main(void)
                 DrawLine(i, y_start, i, line_height+y_end, RED);
                 index++;
             }
-            //cleansrn();
-            //drawscreen(distance);
 
+            cleansrn();
+            drawscreen(distance);
             
 
             //printf("%f\n", player.angle);

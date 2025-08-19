@@ -16,11 +16,8 @@ void drawscreen(float distance[MAXLINES]) {
     int line_offset =0;
     int pos[MAXLINES*2];
     for (int i = 0; i < SCREENWIDTH; i += SCREENWIDTH/MAXLINES) {
-        float line_height = 30.0f * SCREENWIDTH / distance[index];
-        int y_start = SCREENHEIGHT / 2 - line_height / 2;
-        int y_end   = SCREENHEIGHT / 2 + line_height / 2;
-        pos[i] = y_start;
-        pos[i+1] = y_end;
+        pos[i] = 20;
+        pos[i+1] = 20;
         index++;
     }
 
